@@ -239,12 +239,6 @@
 .acceso-hero h1 { max-width: 520px; margin: 19px 0 14px; color: #fff; font-size: clamp(38px, 5vw, 61px); font-weight: 600; letter-spacing: -2.7px; line-height: 1.08; }
 .acceso-hero h1 em { color: #a9cfac; font-style: normal; }
 .acceso-hero > p { max-width: 390px; color: #c3d1c6; font-size: 13px; line-height: 1.7; }
-.hero-resumen { display: flex; max-width: 390px; align-items: center; gap: 12px; margin-top: 42px; padding: 13px; background: rgb(255 255 255 / 6%); border: 1px solid rgb(255 255 255 / 10%); border-radius: 10px; }
-.hero-icono { display: grid; width: 38px; height: 38px; place-items: center; color: #c8dfca; background: #355643; border-radius: 9px; }
-.hero-resumen > span:nth-child(2) { display: grid; flex: 1; gap: 3px; }
-.hero-resumen strong { color: #f2f6f2; font-size: 10px; }
-.hero-resumen small { color: #aebfb2; font-size: 9px; }
-.hero-flecha { color: #c0d5c4; }
 .acceso-copyright { position: relative; z-index: 1; color: #8ea294; font-size: 9px; letter-spacing: 1.1px; }
 .acceso-formulario { display: flex; flex-direction: column; justify-content: center; padding: 45px clamp(28px, 7vw, 100px); }
 .acceso-form-inner { width: min(390px, 100%); margin: auto; }

@@ -30,7 +30,7 @@ export class MailService {
       return;
     }
     await this.transporte.sendMail({
-      from: this.config.get('MAIL_FROM', 'Papelería <no-reply@papeleria.local>'),
+      from: this.config.get('MAIL_FROM', 'Bingo <no-reply@bingo.local>'),
       to: email,
       subject: 'Recuperación de contraseña',
       text: `Hola ${nombre}, usa este enlace para crear una nueva contraseña (vence en ${minutos} minutos): ${enlace}`,

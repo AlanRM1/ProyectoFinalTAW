@@ -16,15 +16,20 @@ function Captcha({ onToken }) {
 
     const renderizar = () => {
       if (!contenedor.current || !window.grecaptcha || widget.current !== null) return
-      widget.current = window.grecaptcha.render(contenedor.current, {
-        sitekey: captchaSiteKey,
-        callback: onToken,
-        'expired-callback': () => onToken(''),
-        'error-callback': () => {
-          onToken('')
-          setError('No fue posible verificar el CAPTCHA.')
-        },
-      })
+      try {
+        widget.current = window.grecaptcha.render(contenedor.current, {
+          sitekey: captchaSiteKey,
+          callback: onToken,
+          'expired-callback': () => onToken(''),
+          'error-callback': () => {
+            onToken('')
+            setError('No fue posible verificar el CAPTCHA.')
+          },
+        })
+        setError('')
+      } catch {
+        setError('No se pudo mostrar reCAPTCHA. Verifica que la clave sea v2 Checkbox y esté autorizada para localhost.')
+      }
     }
 
     if (window.grecaptcha?.render) {
@@ -35,15 +40,25 @@ function Captcha({ onToken }) {
     let script = document.querySelector('script[data-recaptcha]')
     if (!script) {
       script = document.createElement('script')
-      script.src = 'https://www.google.com/recaptcha/api.js?render=explicit'
+      script.src = 'https://www.google.com/recaptcha/api.js?render=explicit&hl=es'
       script.async = true
       script.defer = true
       script.dataset.recaptcha = 'true'
-      document.head.appendChild(script)
     }
-    script.addEventListener('load', renderizar)
-    script.addEventListener('error', () => setError('No se pudo cargar reCAPTCHA.'))
-    return () => script.removeEventListener('load', renderizar)
+    const alCargar = () => {
+      script.dataset.recaptchaLoaded = 'true'
+      if (window.grecaptcha) window.grecaptcha.ready(renderizar)
+      else setError('Google reCAPTCHA no inicializó su API. Comprueba la conexión e inténtalo de nuevo.')
+    }
+    const alFallar = () => setError('No se pudo cargar reCAPTCHA. Comprueba la conexión e inténtalo de nuevo.')
+    script.addEventListener('load', alCargar)
+    script.addEventListener('error', alFallar)
+    if (script.dataset.recaptchaLoaded === 'true') alCargar()
+    else if (!script.isConnected) document.head.appendChild(script)
+    return () => {
+      script.removeEventListener('load', alCargar)
+      script.removeEventListener('error', alFallar)
+    }
   }, [onToken])
 
   if (!captchaHabilitado) return <p className="captcha-nota"><ShieldCheck size={15} /> Verificación CAPTCHA desactivada en este entorno.</p>
@@ -87,14 +102,13 @@ export function Acceso({ alIngresar }) {
   return (
     <main className="pagina-acceso">
       <section className="acceso-presentacion">
-        <div className="marca marca-acceso"><div className="marca-icono"><BookOpen size={20} /></div><div className="marca-texto"><strong>Papel<span>&</span>Tinta</strong><small>GESTIÓN DE PAPELERÍA</small></div></div>
+        <div className="marca marca-acceso"><div className="marca-icono"><BookOpen size={20} /></div><div className="marca-texto"><strong>Bingo</strong><small>GESTIÓN DE PAPELERÍA</small></div></div>
         <div className="acceso-hero">
           <span className="hero-etiqueta"><span className="punto-conexion" /> TU NEGOCIO, EN ORDEN</span>
           <h1>Todo lo que necesitas para <em>hacer crecer</em> tu papelería.</h1>
           <p>Ventas, inventario y servicios conectados en un solo lugar.</p>
-          <div className="hero-resumen"><span className="hero-icono"><BookOpen size={19} /></span><span><strong>Una operación más simple.</strong><small>Desde el mostrador hasta tus reportes.</small></span><span className="hero-flecha">↗</span></div>
         </div>
-        <span className="acceso-copyright">PAPEL&TINTA · SISTEMA DE GESTIÓN</span>
+        <span className="acceso-copyright">BINGO · SISTEMA DE GESTIÓN</span>
       </section>
       <section className="acceso-formulario">
         <div className="acceso-form-inner">
@@ -104,7 +118,7 @@ export function Acceso({ alIngresar }) {
           <p className="acceso-intro">Ingresa tus credenciales para acceder a tu espacio de trabajo.</p>
           <Mensaje>{error}</Mensaje>
           <form onSubmit={enviar} className="formulario">
-            <label className="campo"><span>Correo electrónico</span><span className="campo-icono"><Mail size={17} /><input type="email" autoComplete="username" value={correo} onChange={(e) => setCorreo(e.target.value)} placeholder="nombre@papeleria.com" required maxLength={120} /></span></label>
+            <label className="campo"><span>Correo electrónico</span><span className="campo-icono"><Mail size={17} /><input type="email" autoComplete="username" value={correo} onChange={(e) => setCorreo(e.target.value)} placeholder="nombre@bingo.local" required maxLength={120} /></span></label>
             <label className="campo"><span>Contraseña</span><span className="campo-icono"><KeyRound size={17} /><input type="password" autoComplete="current-password" value={clave} onChange={(e) => setClave(e.target.value)} placeholder="Ingresa tu contraseña" required maxLength={64} /></span></label>
             <Captcha onToken={setCaptcha} />
             <Boton type="submit" disabled={cargando}>{cargando ? 'Verificando…' : 'Ingresar'} <span aria-hidden="true">→</span></Boton>
@@ -112,7 +126,7 @@ export function Acceso({ alIngresar }) {
           <Link className="enlace-olvido" to="/recuperar">¿Olvidaste tu contraseña?</Link>
           <div className="nota-seguridad"><ShieldCheck size={16} /><span>Acceso protegido · Tus permisos dependen de tu rol</span></div>
         </div>
-        <footer className="acceso-pie"><span>© {anioActual} Papel&Tinta</span><span>Hecho para trabajar mejor.</span></footer>
+        <footer className="acceso-pie"><span>© {anioActual} Bingo</span><span>Hecho para trabajar mejor.</span></footer>
       </section>
     </main>
   )
@@ -143,7 +157,7 @@ export function RecuperarClave() {
       setCargando(false)
     }
   }
-  return <main className="pagina-simple-acceso"><Link className="enlace-volver" to="/login"><ArrowLeft size={16} /> Volver al inicio de sesión</Link><section className="tarjeta-acceso-simple"><span className="acceso-sello"><Mail size={20} /></span><span className="sobretitulo">RECUPERACIÓN DE CUENTA</span><h1>¿Olvidaste tu contraseña?</h1><p>Te enviaremos instrucciones al correo asociado a tu cuenta, si existe.</p>{exito ? <div className="confirmacion"><CheckCircle2 size={21} /><span>Si el correo está registrado, recibirás un enlace para restablecer tu contraseña.</span></div> : <form onSubmit={enviar} className="formulario"><label className="campo"><span>Correo electrónico</span><input type="email" value={correo} onChange={(e) => setCorreo(e.target.value)} required maxLength={120} /></label><Captcha onToken={setCaptcha} /><Mensaje>{error}</Mensaje><Boton type="submit" disabled={cargando}>{cargando ? 'Enviando…' : 'Enviar instrucciones'}</Boton></form>}</section><footer className="acceso-pie acceso-simple-pie"><span>© {anioActual} Papel&Tinta</span><span>Hecho para trabajar mejor.</span></footer></main>
+  return <main className="pagina-simple-acceso"><Link className="enlace-volver" to="/login"><ArrowLeft size={16} /> Volver al inicio de sesión</Link><section className="tarjeta-acceso-simple"><span className="acceso-sello"><Mail size={20} /></span><span className="sobretitulo">RECUPERACIÓN DE CUENTA</span><h1>¿Olvidaste tu contraseña?</h1><p>Te enviaremos instrucciones al correo asociado a tu cuenta, si existe.</p>{exito ? <div className="confirmacion"><CheckCircle2 size={21} /><span>Si el correo está registrado, recibirás un enlace para restablecer tu contraseña.</span></div> : <form onSubmit={enviar} className="formulario"><label className="campo"><span>Correo electrónico</span><input type="email" value={correo} onChange={(e) => setCorreo(e.target.value)} required maxLength={120} /></label><Captcha onToken={setCaptcha} /><Mensaje>{error}</Mensaje><Boton type="submit" disabled={cargando}>{cargando ? 'Enviando…' : 'Enviar instrucciones'}</Boton></form>}</section><footer className="acceso-pie acceso-simple-pie"><span>© {anioActual} Bingo</span><span>Hecho para trabajar mejor.</span></footer></main>
 }
 
 export function RestablecerClave() {

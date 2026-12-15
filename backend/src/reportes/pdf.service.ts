@@ -14,7 +14,7 @@ export class PdfService {
   constructor(private readonly config: ConfigService) {}
 
   get negocio(): string {
-    return this.config.get<string>('NEGOCIO_NOMBRE', 'Papelería');
+    return this.config.get<string>('NEGOCIO_NOMBRE', 'Bingo');
   }
 
   /** Crea el PDF en memoria y devuelve el Buffer. */

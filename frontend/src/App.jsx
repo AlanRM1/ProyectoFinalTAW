@@ -38,7 +38,7 @@ function Marco({ usuario, alSalir }) {
       <main className="contenido">
         {ubicacion.pathname === '/' && <div className="saludo-movil"><span className="sobretitulo">TU ESPACIO DE TRABAJO</span><h1>Buenos días, {usuario.nombre?.split(' ')[0] || 'bienvenido'}.</h1></div>}
         <Outlet />
-        <footer className="pie-pagina"><span>© {anioActual} Papel&Tinta</span><span>Sistema de gestión para papelería</span></footer>
+        <footer className="pie-pagina"><span>© {anioActual} Bingo</span><span>Sistema de gestión para papelería</span></footer>
       </main>
     </div>
   )

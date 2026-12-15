@@ -1,4 +1,4 @@
-# Papel&Tinta — Frontend
+# Bingo — Frontend
 
 Interfaz web responsiva para el sistema de gestión de papelería. Está desarrollada con React y Vite y consume la API NestJS sin modificar sus endpoints.
 
@@ -18,7 +18,7 @@ El frontend quedará disponible en `http://localhost:5173`. La dirección config
 
 ## reCAPTCHA
 
-La opción permanece apagada para desarrollo local. Para activarla, define `VITE_RECAPTCHA_ENABLED=true` y `VITE_RECAPTCHA_SITE_KEY` con la clave pública de reCAPTCHA v2 Checkbox. El backend debe tener habilitada también su verificación y su clave secreta correspondiente. El token se envía al iniciar sesión y solicitar recuperación de contraseña.
+Para habilitarlo, define `VITE_RECAPTCHA_ENABLED=true` y `VITE_RECAPTCHA_SITE_KEY` con la clave pública de reCAPTCHA v2 Checkbox. Agrega `localhost` a los dominios permitidos de la clave en la consola de Google; si abres la interfaz mediante `127.0.0.1`, autoriza ese dominio también. El backend debe tener habilitada la verificación y su clave secreta correspondiente. El token se envía al iniciar sesión y solicitar recuperación de contraseña. Reinicia Vite después de cambiar `.env.local`; las variables `VITE_*` se leen al iniciar el servidor.
 
 ## Funcionalidades
 

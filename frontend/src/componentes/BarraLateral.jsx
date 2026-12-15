@@ -27,7 +27,7 @@ export function BarraLateral({ usuario, onSalir }) {
       <aside className={`barra-lateral ${abierto ? 'barra-abierta' : ''}`}>
         <div className="marca">
           <div className="marca-icono"><BookOpen size={19} /></div>
-          <div className="marca-texto"><strong>Papel<span>&</span>Tinta</strong><small>GESTIÓN DE PAPELERÍA</small></div>
+          <div className="marca-texto"><strong>Bingo</strong><small>GESTIÓN DE PAPELERÍA</small></div>
           <button type="button" className="cerrar-menu-movil" onClick={() => setAbierto(false)} aria-label="Cerrar menú"><X size={18} /></button>
         </div>
         <div className="tienda-actual"><span className="tienda-icono"><Archive size={16} /></span><span><strong>Mi papelería</strong><small>Sucursal principal</small></span><ChevronDown size={15} /></div>
