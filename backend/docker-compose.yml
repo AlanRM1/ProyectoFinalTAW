@@ -1,0 +1,21 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: papeleria_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USER:-papeleria}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-papeleria123}
+      POSTGRES_DB: ${DB_NAME:-papeleria}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-papeleria} -d ${DB_NAME:-papeleria}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  pgdata:

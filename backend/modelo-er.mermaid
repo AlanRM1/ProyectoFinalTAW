@@ -1,0 +1,82 @@
+erDiagram
+    ROLES ||--o{ USUARIOS : "tiene"
+    PERSONAS ||--o| EMPLEADOS : "puede ser"
+    EMPLEADOS ||--o| USUARIOS : "accede como"
+    USUARIOS ||--o{ ACCESS_LOGS : "genera"
+    USUARIOS ||--o{ PASSWORD_RESET_TOKENS : "solicita"
+
+    CATEGORIAS ||--o{ PRODUCTOS : "agrupa"
+    PRODUCTOS ||--o{ MOVIMIENTOS_INVENTARIO : "registra"
+    USUARIOS ||--o{ MOVIMIENTOS_INVENTARIO : "realiza"
+
+    PERSONAS |o--o{ VENTAS : "compra (opcional)"
+    USUARIOS ||--o{ VENTAS : "registra"
+    VENTAS ||--|{ DETALLE_VENTA : "contiene"
+    PRODUCTOS ||--o{ DETALLE_VENTA : "se vende en"
+
+    TIPOS_SERVICIO ||--o{ SERVICIOS_REALIZADOS : "define"
+    PERSONAS |o--o{ SERVICIOS_REALIZADOS : "solicita (opcional)"
+    USUARIOS ||--o{ SERVICIOS_REALIZADOS : "registra"
+
+    USUARIOS ||--o{ COMPRAS : "registra"
+    COMPRAS ||--|{ DETALLE_COMPRA : "contiene"
+    PRODUCTOS ||--o{ DETALLE_COMPRA : "se repone en"
+
+    USUARIOS ||--o{ MOVIMIENTOS_FINANCIEROS : "registra"
+    VENTAS |o--o{ MOVIMIENTOS_FINANCIEROS : "genera ingreso"
+    SERVICIOS_REALIZADOS |o--o{ MOVIMIENTOS_FINANCIEROS : "genera ingreso"
+    COMPRAS |o--o{ MOVIMIENTOS_FINANCIEROS : "genera egreso"
+
+    PERSONAS {
+        int id PK
+        enum tipo_documento "CI, NIT, CEX, PASAPORTE"
+        string numero_documento
+        string complemento "vacio si no tiene"
+        string nombre_razon_social
+        string email "opcional"
+        string telefono "opcional"
+        datetime deleted_at
+    }
+    EMPLEADOS {
+        int id PK
+        int persona_id FK
+        string cargo
+        date fecha_ingreso
+        datetime deleted_at
+    }
+    USUARIOS {
+        int id PK
+        int empleado_id FK
+        int rol_id FK
+        string email
+        string password_hash
+        int intentos_fallidos
+        datetime bloqueado_hasta
+        datetime deleted_at
+    }
+    PRODUCTOS {
+        int id PK
+        string codigo
+        string nombre
+        decimal costo_compra
+        decimal precio_venta
+        int stock_actual
+        int stock_minimo
+        datetime deleted_at
+    }
+    VENTAS {
+        int id PK
+        int persona_id FK "nullable"
+        string cliente_documento "copia"
+        string cliente_nombre "copia"
+        decimal total
+        enum metodo_pago
+        enum estado "COMPLETADA, ANULADA"
+    }
+    MOVIMIENTOS_FINANCIEROS {
+        int id PK
+        enum tipo "INGRESO, EGRESO"
+        enum origen "VENTA, SERVICIO, COMPRA, GASTO, OTRO"
+        decimal monto
+        datetime fecha
+    }
